@@ -1,15 +1,25 @@
-id = "crystal_optimizer"
-name = "crystal optimizer"
+﻿id = "crystal_optimizer"
+name = "Crystal Optimizer"
 version = "0.1.0"
-description = ""
+description = "Client-side instant end crystal removal on hit"
 authors = []
-# A native mod: Rust in src/, compiled by the launcher against the game build [native] pins, beside data/ and assets/.
 api = "0.2"
-side = "both"
-# registries: "May add blocks, items, mob effects and entity types to your worlds".
-capabilities = ["registries"]
+side = "client"
+capabilities = []
 
 [native]
 game = "26.3"
 horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
-mixins = "4b21053b491513f3991272cca1898e39889de06c"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.mixin]]
+id = "crystal_optimizer_remove"
+target = "horizon_client::game::network::remote::attack_target::Game<'_>::remote_attack_entity"
+kind = "RETURN"
+cancellable = false
+helper = "src/mixins/crystal_remove.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "id", ty = "i32", value = "id" },
+  { name = "sent", ty = "bool", value = "$value" },
+]
